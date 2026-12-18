@@ -82,6 +82,8 @@ public final class TandemAppDelegate: NSObject, NSApplicationDelegate, NSPopover
             pushToTalk: state.pushToTalkTrigger
         )
         InputInjector.shared.startHardwareMonitor()
+        // Permission-free notch hotkey + pull-down from the top-center notch strip.
+        NotchPullDownController.shared.start()
         SileroVADController.shared.setEnabled(state.useSileroVAD)
         SmartTurnController.shared.setEnabled(state.useSmartTurn)
 
@@ -238,6 +240,7 @@ public final class TandemAppDelegate: NSObject, NSApplicationDelegate, NSPopover
             .receive(on: RunLoop.main)
             .sink { notch, abort, ptt in
                 InputInjector.shared.updateHotkeys(notch: notch, abort: abort, pushToTalk: ptt)
+                NotchPullDownController.shared.registerHotkey(notch)
             }
             .store(in: &cancellables)
 
@@ -338,7 +341,7 @@ public final class TandemAppDelegate: NSObject, NSApplicationDelegate, NSPopover
         }
         InputInjector.shared.onManualWakeHotkey = {
             Task { @MainActor in
-                NotchCommandBarController.shared.toggle()
+                NotchPullDownController.shared.toggleFromHotkey()
             }
         }
         InputInjector.shared.onHumanMouseOverride = {

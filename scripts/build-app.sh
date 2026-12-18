@@ -97,7 +97,15 @@ if [[ -z "${SIGN_IDENTITY}" ]]; then
   if [[ -n "${DEV_ID}" ]]; then
     SIGN_IDENTITY="${DEV_ID}"
   else
-    SIGN_IDENTITY="-"
+    # Apple Development keeps a stable designated requirement (certificate-based),
+    # so macOS privacy permissions survive rebuilds. Ad-hoc signatures are tied to
+    # the binary's CDHash and silently lose Accessibility / Screen Recording grants.
+    APPLE_DEV="$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Apple Development:" | sed -E 's/.*"([^"]+)".*/\1/' || true)"
+    if [[ -n "${APPLE_DEV}" ]]; then
+      SIGN_IDENTITY="${APPLE_DEV}"
+    else
+      SIGN_IDENTITY="-"
+    fi
   fi
 fi
 

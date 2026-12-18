@@ -36,7 +36,7 @@ cp -R build/Tandem.app /Applications/
 open /Applications/Tandem.app
 ```
 
-The script builds a release binary for arm64 and signs it with your Developer ID certificate if you have one, otherwise ad-hoc. The bundle identifier is `com.ctab.tandem`.
+The script builds a release binary for arm64 and signs it with your Developer ID certificate if you have one, otherwise your Apple Development certificate, otherwise ad-hoc. The bundle identifier is `com.ctab.tandem`.
 
 ## Get an OpenRouter key
 
@@ -58,7 +58,18 @@ When the checks are green, click **Start Listening**. The on-device speech model
 
 Then say **"Tandem, open Safari"** or whatever you want done.
 
+## Notch Command Bar
+
+To type a command instead of speaking it, open the **Notch Command Bar**. It drops down from the top center of the screen (from the notch on MacBooks that have one):
+
+- Press **Option + Space**. This works even before Accessibility or Input Monitoring is granted.
+- Or press at the very top center of the screen and **drag downward**.
+- Or click the Tandem icon in the menu bar and choose **Command bar**, or right-click it and choose **Notch Command Bar**.
+
+Type your command and press Return. Press Esc to close the bar.
+
 ## Notes
 
-- The app is ad-hoc signed. If you rebuild it, macOS treats it as a new app and resets Accessibility and Screen Recording. Remove Tandem from those lists in System Settings > Privacy & Security and add or allow it again.
+- The downloadable app is ad-hoc signed. If you replace it with a newer ad-hoc build, macOS may treat it as a new app and keep showing Accessibility or Screen Recording as off even though the switch is on. If that happens, run `tccutil reset Accessibility com.ctab.tandem` and `tccutil reset ScreenCapture com.ctab.tandem`, then allow them again.
+- Builds from source are signed with your Apple Development certificate when you have one, which keeps permissions across rebuilds.
 - If Tandem says no OpenRouter key is saved, open it from the menu bar and add one.
